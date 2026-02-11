@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invitație</title>
+  <meta name="theme-color" content="#7a0e18" />
+  <style>
+    :root{
+      --bg1:#c3162a;
+      --bg2:#7a0e18;
+      --card:#ffffff14;
+      --card2:#ffffff0f;
+      --text:#fff;
+      --muted:#ffffffb0;
+      --gold:#f7d26a;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, #ff3b5a33 0%, transparent 60%),
+        radial-gradient(900px 650px at 90% 80%, #ff6a7a22 0%, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      position:relative;
+    }
+
+    /* inimioare estompate (pattern) */
+    .hearts{
+      position:absolute; inset:-40px;
+      opacity:.22;
+      filter: blur(0.2px);
+      pointer-events:none;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M60 94c-18-12-30-23-30-38 0-10 7-18 17-18 6 0 11 3 13 7 2-4 7-7 13-7 10 0 17 8 17 18 0 15-12 26-30 38z' fill='%23ffffff' fill-opacity='0.55'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 120px 120px;
+      transform: rotate(-8deg) scale(1.06);
+      mix-blend-mode: soft-light;
+    }
+
+    .wrap{
+      position:relative;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .card{
+      width:min(560px, 92vw);
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 28px;
+      padding: 26px 22px 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .title{
+      text-align:center;
+      font-weight: 800;
+      letter-spacing: .5px;
+      margin: 0 0 6px;
+      font-size: clamp(22px, 4.6vw, 30px);
+    }
+    .subtitle{
+      text-align:center;
+      margin:0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    /* scenă lock + key */
+    .scene{
+      position:relative;
+      height: 250px;
+      border-radius: 22px;
+      overflow:hidden;
+      background: rgba(0,0,0,.12);
+      border: 1px solid rgba(255,255,255,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+      user-select:none;
+      touch-action: none; /* pentru drag pe mobil */
+    }
+
+    /* lock heart */
+    .lock{
+      position:relative;
+      width: 128px;
+      height: 128px;
+      transform: translateY(-6px);
+      transition: transform .35s ease;
+      filter: drop-shadow(0 16px 26px rgba(0,0,0,.35));
+      cursor:pointer;
+    }
+    .lock.open{ transform: translateY(-10px) scale(1.03); }
+
+    .heart{
+      position:absolute;
+      inset:0;
+      background: linear-gradient(180deg, #ff4b6a, #b10d22);
+      border-radius: 24px;
+      clip-path: path("M64 116 C10 84 8 52 22 36 C34 24 52 26 64 40 C76 26 94 24 106 36 C120 52 118 84 64 116 Z");
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: inset 0 8px 18px rgba(255,255,255,.14);
+    }
+
+    .shackle{
+      position:absolute;
+      left:50%;
+      top:-18px;
+      width: 74px;
+      height: 62px;
+      transform: translateX(-50%);
+      border-radius: 36px 36px 20px 20px;
+      border: 8px solid rgba(255,255,255,.65);
+      border-bottom: 0;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,.2));
+      transition: transform .35s ease, opacity .35s ease;
+    }
+    .lock.open .shackle{
+      transform: translateX(-50%) translateY(-18px) rotate(-18deg);
+      opacity:.92;
+    }
+
+    .keyhole{
+      position:absolute;
+      left:50%;
+      top:54%;
+      width: 22px; height: 32px;
+      transform: translate(-50%,-50%);
+      background: rgba(0,0,0,.35);
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+    }
+    .keyhole:after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top: 68%;
+      width: 10px; height: 14px;
+      transform: translate(-50%,-50%);
+      background: rgba(0,0,0,.42);
+      border-radius: 6px;
+    }
+
+    /* key draggable */
+    .key{
+      position:absolute;
+      left: 50%;
+      bottom: 18px;
+      width: 150px;
+      height: 44px;
+      transform: translateX(-50%);
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:10px;
+      padding-left: 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffd66f, #c99b2a);
+      border: 1px solid rgba(255,255,255,.25);
+      box-shadow: 0 14px 24px rgba(0,0,0,.28);
+      cursor: grab;
+      touch-action:none;
+      transition: opacity .25s ease, transform .18s ease;
+    }
+    .key:active{ cursor:grabbing }
+    .key .ring{
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 3px solid rgba(0,0,0,.28);
+      background: rgba(255,255,255,.15);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.18);
+    }
+    .key .shaft{
+      height: 8px; width: 64px;
+      border-radius: 8px;
+      background: rgba(0,0,0,.26);
+      position:relative;
+    }
+    .key .shaft:after{
+      content:"";
+      position:absolute;
+      right:-18px; top:50%;
+      width: 22px; height: 14px;
+      transform: translateY(-50%);
+      border-radius: 6px;
+      background: rgba(0,0,0,.26);
+      box-shadow: -10px 0 0 rgba(0,0,0,.26);
+    }
+
+    .hint{
+      position:absolute;
+      width:100%;
+      left:0; bottom: 76px;
+      text-align:center;
+      font-size: 13px;
+      color: rgba(255,255,255,.85);
+      text-shadow: 0 10px 18px rgba(0,0,0,.35);
+      padding:0 14px;
+    }
+
+    /* text invitație */
+    .invite{
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.10);
+      display:none;
+      animation: pop .35s ease both;
+    }
+    .invite.show{display:block}
+
+    @keyframes pop{
+      from{ opacity:0; transform: translateY(10px) scale(.98); }
+      to{ opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    .invite .label{
+      font-size: 12px;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.8);
+      margin: 0 0 8px;
+    }
+    .invite .text{
+      margin:0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: rgba(255,255,255,.95);
+      white-space: pre-wrap;
+    }
+
+    .edit{
+      margin-top: 10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+    button{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.10);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor:pointer;
+      transition: transform .08s ease, background .2s ease;
+    }
+    button:hover{ background: rgba(255,255,255,.14); }
+    button:active{ transform: scale(.98); }
+
+    .footer{
+      margin-top: 14px;
+      text-align:center;
+      font-size:12px;
+      color: rgba(255,255,255,.75);
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Ai o invitație</h1>
+      <p class="subtitle">Trage cheia pe lacăt (sau apasă pe lacăt) ca să o vezi.</p>
+
+      <div class="scene" id="scene" aria-label="Lacăt inimă cu cheie">
+        <div class="lock" id="lock" role="button" aria-label="Deschide lacătul">
+          <div class="shackle"></div>
+          <div class="heart"></div>
+          <div class="keyhole"></div>
+        </div>
+
+        <div class="hint" id="hint">Trage cheia până la lacăt</div>
+
+        <div class="key" id="key" aria-label="Cheie">
+          <div class="ring"></div>
+          <div class="shaft"></div>
+        </div>
+      </div>
+
+      <div class="invite" id="invite">
+        <div class="label">Mesajul tău</div>
+        <p class="text" id="inviteText"></p>
+        <div class="edit">
+          <button id="editBtn">Editează textul</button>
+          <button id="resetBtn">Resetează lacătul</button>
+        </div>
+      </div>
+
+      <div class="footer">Poți personaliza textul direct din cod sau din butonul „Editează”.</div>
+    </div>
+  </div>
+
+  <script>
+    // Textul invitației (editează aici)
+    const DEFAULT_TEXT = `La mulți ani nouă iubirea mea frumoasă! Îți mulțumesc pentru că exiști în viața mea și aș dori să te întreb dacă ai plăcerea și ai vrea să fi valentina mea pe data de 14 februarie🥹`;
+
+    const lock = document.getElementById('lock');
+    const key = document.getElementById('key');
+    const scene = document.getElementById('scene');
+    const invite = document.getElementById('invite');
+    const inviteText = document.getElementById('inviteText');
+    const hint = document.getElementById('hint');
+    const editBtn = document.getElementById('editBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    inviteText.textContent = DEFAULT_TEXT;
+
+    let unlocked = false;
+
+    function openLock(){
+      if(unlocked) return;
+      unlocked = true;
+      lock.classList.add('open');
+      invite.classList.add('show');
+      hint.textContent = "Deblocat.";
+      key.style.opacity = "0";
+      setTimeout(()=>{ key.style.display="none"; }, 260);
+      // mic feedback
+      try { navigator.vibrate && navigator.vibrate(18); } catch(e){}
+    }
+
+    function resetLock(){
+      unlocked = false;
+      lock.classList.remove('open');
+      invite.classList.remove('show');
+      key.style.display = "flex";
+      key.style.opacity = "1";
+      hint.textContent = "Trage cheia până la lacăt";
+      // resetează poziția cheii
+      keyX = 0;
+      key.style.transform = `translateX(-50%) translateX(${keyX}px)`;
+    }
+
+    lock.addEventListener('click', openLock);
+
+    editBtn.addEventListener('click', ()=>{
+      const val = prompt("Editează invitația:", inviteText.textContent);
+      if(val !== null){
+        inviteText.textContent = val.trim() || DEFAULT_TEXT;
+      }
+    });
+
+    resetBtn.addEventListener('click', resetLock);
+
+    // Drag key logic (orizontal)
+    let dragging = false;
+    let startX = 0;
+    let keyX = 0; // px offset
+    const maxDrag = 180; // cât poate fi trasă cheia
+    const unlockAt = 140; // prag de deblocare
+
+    function pointerDown(e){
+      if(unlocked) return;
+      dragging = true;
+      startX = e.clientX;
+      key.setPointerCapture(e.pointerId);
+    }
+
+    function pointerMove(e){
+      if(!dragging || unlocked) return;
+      const dx = e.clientX - startX;
+      const next = Math.max(0, Math.min(maxDrag, keyX + dx));
+      key.style.transform = `translateX(-50%) translateX(${next}px)`;
+      startX = e.clientX;
+      keyX = next;
+
+      // mic efect: când te apropii de prag
+      if(keyX > unlockAt - 25) lock.style.filter = "drop-shadow(0 18px 30px rgba(0,0,0,.42))";
+      else lock.style.filter = "drop-shadow(0 16px 26px rgba(0,0,0,.35))";
+
+      if(keyX >= unlockAt){
+        openLock();
+      }
+    }
+
+    function pointerUp(e){
+      if(!dragging) return;
+      dragging = false;
+      try { key.releasePointerCapture(e.pointerId); } catch(_){}
+      if(unlocked) return;
+      // revine la loc dacă nu s-a deblocat
+      keyX = 0;
+      key.style.transform = `translateX(-50%) translateX(${keyX}px)`;
+    }
+
+    key.addEventListener('pointerdown', pointerDown);
+    key.addEventListener('pointermove', pointerMove);
+    key.addEventListener('pointerup', pointerUp);
+    key.addEventListener('pointercancel', pointerUp);
+
+    // start
+    resetLock();
+  </script>
+</body>
+</html>
